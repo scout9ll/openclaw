@@ -154,6 +154,7 @@ describe("buildGatewayReloadPlan", () => {
     ]);
     expect(plan.restartGateway).toBe(false);
     expect(plan.restartHeartbeat).toBe(true);
+    expect(plan.regenerateModelsJson).toBe(true);
     expect(plan.hotReasons).toEqual(
       expect.arrayContaining(["models.providers.openai.models", "agents.defaults.model"]),
     );
@@ -165,6 +166,19 @@ describe("buildGatewayReloadPlan", () => {
     expect(plan.restartHeartbeat).toBe(true);
     expect(plan.hotReasons).toContain("agents.defaults.models");
     expect(plan.noopPaths).toEqual([]);
+  });
+
+  it("regenerates models.json when model provider config changes", () => {
+    const plan = buildGatewayReloadPlan(["models.providers.openai.baseUrl"]);
+    expect(plan.restartGateway).toBe(false);
+    expect(plan.regenerateModelsJson).toBe(true);
+    expect(plan.restartHeartbeat).toBe(true);
+    expect(plan.hotReasons).toContain("models.providers.openai.baseUrl");
+  });
+
+  it("does not regenerate models.json for non-model config changes", () => {
+    const plan = buildGatewayReloadPlan(["hooks.gmail.account"]);
+    expect(plan.regenerateModelsJson).toBe(false);
   });
 
   it("hot-reloads health monitor when channelHealthCheckMinutes changes", () => {

@@ -1,4 +1,6 @@
 import { getActiveEmbeddedRunCount } from "../agents/pi-embedded-runner/runs.js";
+import { loadModelCatalog } from "../agents/model-catalog.js";
+import { ensureOpenClawModelsJson } from "../agents/models-config.js";
 import { getTotalPendingReplies } from "../auto-reply/reply/dispatcher-registry.js";
 import type { CliDeps } from "../cli/deps.js";
 import { resolveAgentMaxConcurrent, resolveSubagentMaxConcurrent } from "../config/agent-limits.js";
@@ -67,6 +69,11 @@ export function createGatewayReloadHandlers(params: {
 
     if (plan.restartHeartbeat) {
       nextState.heartbeatRunner.updateConfig(nextConfig);
+    }
+
+    if (plan.regenerateModelsJson) {
+      await ensureOpenClawModelsJson(nextConfig);
+      await loadModelCatalog({ config: nextConfig, useCache: false });
     }
 
     resetDirectoryCache();
